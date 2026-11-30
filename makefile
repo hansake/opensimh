@@ -590,7 +590,7 @@ ifeq (${WIN32},)  #*nix Environments (&& cygwin)
       OS_LDFLAGS += -lpthread
       $(info using libpthread: $(call find_lib,pthread) $(call find_include,pthread))
     else
-      LIBEXTSAVE := ${LIBEXT}
+      LIBEXTSAVE := ${LIBEXT}intel
       LIBEXT = a
       ifneq (,$(call find_lib,pthread))
         AIO_CCDEFS += -DUSE_READER_THREAD -DSIM_ASYNCH_IO
@@ -2057,6 +2057,12 @@ SCELBI = ${SCELBIC}/i8008.c ${SCELBID}/scelbi_sys.c ${SCELBID}/scelbi_io.c
 SCELBI_OPT = -I ${SCELBID}
 
 
+MTC8008D = ${INTELSYSD}/mtc8008
+MTC8008C = ${INTELSYSD}/common
+MTC8008 = ${MTC8008C}/i8008.c ${MTC8008D}/mtc8008_sys.c ${MTC8008D}/mtc8008_io.c
+MTC8008_OPT = -I ${MTC8008D}
+
+
 TX0D = ${SIMHD}/TX-0
 TX0 = ${TX0D}/tx0_cpu.c ${TX0D}/tx0_dpy.c ${TX0D}/tx0_stddev.c \
 	${TX0D}/tx0_sys.c ${TX0D}/tx0_sys_orig.c ${DISPLAYL}
@@ -2257,7 +2263,7 @@ ALL = pdp1 pdp4 pdp7 pdp8 pdp9 pdp15 pdp11 pdp10 \
 
 all : ${ALL}
 
-EXPERIMENTAL = alpha pdq3 sage
+EXPERIMENTAL = alpha pdq3 sage mtc8008
 
 experimental : ${EXPERIMENTAL}
 
@@ -2835,6 +2841,15 @@ ifneq (,$(call find_test,${SCELBID},scelbi))
 	$@ $(call find_test,${SCELBID},scelbi) ${TEST_ARG}
 endif
 
+mtc8008: ${BIN}mtc8008${EXE}
+
+${BIN}mtc8008${EXE} : ${MTC8008} ${SIM}
+	${MKDIRBIN}
+	${CC} ${MTC8008} ${SIM} ${MTC8008_OPT} ${CC_OUTSPEC} ${LDFLAGS}
+ifneq (,$(call find_test,${MTC8008D},mtc8008))
+	$@ $(call find_test,${MTC8008D},mtc8008) ${TEST_ARG}
+endif
+
 tx-0 : ${BIN}tx-0${EXE}
 
 ${BIN}tx-0${EXE} : ${TX0} ${SIM}
@@ -2999,7 +3014,7 @@ ifneq (,$(call find_test,${I701D},i701))
 	$@ $(call find_test,${I701D},i701) ${TEST_ARG}
 endif
 
-i650 : ${BIN}i650${EXE}
+i650 : ${BIN}i650${EXE}scelbi
 
 ${BIN}i650${EXE} : ${I650} ${SIM}
 	${MKDIRBIN}
